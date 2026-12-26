@@ -48,4 +48,459 @@
 </head>
 <body class="min-h-screen pb-24">
 
-  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 font-extrabold text-lg">م</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">حاسبة كميات مواد البناء</h1>
+          <p class="text-[11px] text-slate-400">خرسانة مسلحة • بلك • لياسة • بلاط • تسعير</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button id="installBtn" type="button" onclick="installPWA()" class="hidden text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-lg transition">تثبيت</button>
+        <button type="button" onclick="shareWhatsApp()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-2 rounded-lg transition">واتساب</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+    <!-- التبويبات -->
+    <nav class="grid grid-cols-5 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 no-print">
+      <button type="button" onclick="switchTab('concrete', this)" class="tab-btn tab-active py-2.5 px-1 rounded-xl text-xs font-semibold transition">المسلح</button>
+      <button type="button" onclick="switchTab('block', this)" class="tab-btn py-2.5 px-1 rounded-xl text-xs font-semibold text-slate-400 transition">البلك</button>
+      <button type="button" onclick="switchTab('plaster', this)" class="tab-btn py-2.5 px-1 rounded-xl text-xs font-semibold text-slate-400 transition">التلييس</button>
+      <button type="button" onclick="switchTab('tile', this)" class="tab-btn py-2.5 px-1 rounded-xl text-xs font-semibold text-slate-400 transition">البلاط</button>
+      <button type="button" onclick="switchTab('prices', this)" class="tab-btn py-2.5 px-1 rounded-xl text-xs font-semibold text-slate-400 transition">الأسعار</button>
+    </nav>
+
+    <!-- 1. الأعمال الخرسانية المسلحة -->
+    <section id="concrete" class="calc-tab bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-amber-400 mb-4 pb-2 border-b border-slate-800">حساب الأعمال الخرسانية والمسلحة</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">اختر البند الإنشائي</label>
+          <select id="c_item" onchange="applyConcretePreset()" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="صبة نظافة">صبة نظافة (أسفل القواعد / الأرضيات)</option>
+            <option value="قواعد مسلحة" selected>قواعد مسلحة</option>
+            <option value="لبشة خرسانية">لبشة خرسانية (حصيرة)</option>
+            <option value="رقاب أعمدة">رقاب أعمدة</option>
+            <option value="ميدات أرضية">ميدات أرضية / شدادات</option>
+            <option value="أعمدة">أعمدة خرسانية</option>
+            <option value="كمرات / جسور">كمرات / جسور ساقطة ومخفية</option>
+            <option value="سقف مسلح">سقف مسلح / بلاطة خرسانية</option>
+            <option value="جدار خرساني / استنادي">جدار خرساني مسلح / جدار استنادي</option>
+            <option value="درج / سلالم">درج / سلالم خرسانية</option>
+            <option value="خزان مياه أرضي">خزان مياه أرضي (جدران / أرضية / سقف)</option>
+            <option value="بيارة / خزان صرف">بيارة / خزان صرف صحي</option>
+            <option value="صبة أرضية (مدخل / حوش)">صبة أرضية (مدخل / حوش / مواقف)</option>
+            <option value="أعتاب نوافذ وأبواب">أعتاب نوافذ وأبواب</option>
+            <option value="دروة السطح / كوبستة">دروة السطح / كوبستة</option>
+            <option value="مظلة / بروز خرساني">مظلة / بروز خرساني</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">نوع الخلطة / العيار</label>
+          <select id="c_mix" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="7">خرسانة مسلحة قياسية (7 أكياس / م³)</option>
+            <option value="8">خرسانة مسلحة عالية المقاومة (8 أكياس / م³)</option>
+            <option value="5">خرسانة عادية / نظافة (5 أكياس / م³)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">الطول (م)</label>
+          <input type="number" id="c_len" step="0.01" value="2" class="w-full h-10 px-3 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">العرض / السماكة (م)</label>
+          <input type="number" id="c_wid" step="0.01" value="1" class="w-full h-10 px-3 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">الارتفاع / العمق (م)</label>
+          <input type="number" id="c_hei" step="0.01" value="0.60" class="w-full h-10 px-3 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">العدد</label>
+          <input type="number" id="c_qty" min="1" value="5" class="w-full h-10 px-3 rounded-xl text-sm" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">نسبة الهدر (%)</label>
+          <input type="number" id="c_waste" min="0" value="5" class="w-full h-10 px-3 rounded-xl text-sm" />
+        </div>
+      </div>
+      <button type="button" onclick="calcConcrete()" class="w-full mt-4 h-11 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">احسب الكمية</button>
+      <div id="c_result" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between"><span>البند المختار:</span><strong class="text-slate-100" id="c_res_name">-</strong></div>
+        <div class="flex justify-between"><span>الحجم (شامل الهدر):</span><strong class="text-amber-400" id="c_res_vol">0</strong></div>
+        <div class="flex justify-between"><span>الأسمنت (50 كجم):</span><strong id="c_res_cement">0</strong></div>
+        <div class="flex justify-between"><span>الرمل:</span><strong id="c_res_sand">0</strong></div>
+        <div class="flex justify-between"><span>البحص / الكري:</span><strong id="c_res_gravel">0</strong></div>
+        <button type="button" onclick="addItem()" class="w-full mt-2 h-10 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition">+ إضافة إلى ملخص المشروع</button>
+      </div>
+    </section>
+
+    <!-- 2. الجدران والبلك -->
+    <section id="block" class="calc-tab hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-amber-400 mb-4 pb-2 border-b border-slate-800">حساب الجدران والحيطان (البلك)</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">اختر موقع الجدار</label>
+          <select id="b_item" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="جدران خارجية">جدران خارجية</option>
+            <option value="جدران داخلية (قواطع)">جدران داخلية (قواطع)</option>
+            <option value="جدار السور">جدار السور الخارجي</option>
+            <option value="جدران السترة (دروة السطح)">جدران السترة (دروة السطح)</option>
+            <option value="جدران حمامات ومطابخ">جدران حمامات ومطابخ</option>
+            <option value="جدران ملحق / مستودع">جدران ملحق / مستودع</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">مقاس البلك</label>
+          <select id="b_size" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="12.5">بلك 20×20×40 أو 15×20×40 أو 10×20×40 (12.5 حبة/م²)</option>
+            <option value="10">بلك كبير / معزول (10 حبات/م²)</option>
+          </select>
+        </div>
+        <div><label class="block text-xs text-slate-400 mb-1">الطول (م)</label><input type="number" id="b_len" step="0.01" value="10" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">الارتفاع (م)</label><input type="number" id="b_hei" step="0.01" value="3" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">خصم الفتحات (م²)</label><input type="number" id="b_open" step="0.01" value="0" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">نسبة الهدر (%)</label><input type="number" id="b_waste" min="0" value="5" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+      </div>
+      <button type="button" onclick="calcBlock()" class="w-full mt-4 h-11 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">احسب الكمية</button>
+      <div id="b_result" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between"><span>البند المختار:</span><strong id="b_res_name">-</strong></div>
+        <div class="flex justify-between"><span>المساحة الصافية:</span><strong class="text-amber-400" id="b_res_area">0</strong></div>
+        <div class="flex justify-between"><span>عدد البلك:</span><strong id="b_res_blocks">0</strong></div>
+        <div class="flex justify-between"><span>أسمنت المونة:</span><strong id="b_res_cement">0</strong></div>
+        <div class="flex justify-between"><span>رمل المونة:</span><strong id="b_res_sand">0</strong></div>
+        <button type="button" onclick="addItem()" class="w-full mt-2 h-10 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition">+ إضافة إلى ملخص المشروع</button>
+      </div>
+    </section>
+
+    <!-- 3. التلييس -->
+    <section id="plaster" class="calc-tab hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-amber-400 mb-4 pb-2 border-b border-slate-800">حساب التلييس (اللياسة)</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">اختر بند التلييس</label>
+          <select id="p_item" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="لياسة جدران داخلية">لياسة جدران داخلية</option>
+            <option value="لياسة واجهات خارجية">لياسة واجهات خارجية</option>
+            <option value="لياسة سقوف">لياسة سقوف</option>
+            <option value="لياسة السور">لياسة السور</option>
+            <option value="لياسة دروة السطح">لياسة دروة السطح</option>
+            <option value="لياسة خزان / مسبح">لياسة خزان / مسبح</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">عدد الأوجه</label>
+          <select id="p_sides" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="1">وجه واحد</option>
+            <option value="2">وجهين</option>
+          </select>
+        </div>
+        <div><label class="block text-xs text-slate-400 mb-1">السماكة (سم)</label><input type="number" id="p_thick" step="0.5" value="2" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">الطول (م)</label><input type="number" id="p_len" step="0.01" value="10" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">الارتفاع (م)</label><input type="number" id="p_hei" step="0.01" value="3" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">خصم الفتحات (م²/وجه)</label><input type="number" id="p_open" step="0.01" value="0" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">نسبة الهدر (%)</label><input type="number" id="p_waste" min="0" value="10" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+      </div>
+      <button type="button" onclick="calcPlaster()" class="w-full mt-4 h-11 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">احسب الكمية</button>
+      <div id="p_result" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between"><span>البند المختار:</span><strong id="p_res_name">-</strong></div>
+        <div class="flex justify-between"><span>المساحة الصافية:</span><strong class="text-amber-400" id="p_res_area">0</strong></div>
+        <div class="flex justify-between"><span>الأسمنت:</span><strong id="p_res_cement">0</strong></div>
+        <div class="flex justify-between"><span>الرمل الناعم:</span><strong id="p_res_sand">0</strong></div>
+        <button type="button" onclick="addItem()" class="w-full mt-2 h-10 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition">+ إضافة إلى ملخص المشروع</button>
+      </div>
+    </section>
+
+    <!-- 4. البلاط -->
+    <section id="tile" class="calc-tab hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-amber-400 mb-4 pb-2 border-b border-slate-800">حساب البلاط والسيراميك والبورسلان</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">اختر مكان البلاط</label>
+          <select id="t_item" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="بلاط أرضيات الغرف والصالات">بلاط أرضيات الغرف والصالات</option>
+            <option value="بلاط أرضيات حمامات">بلاط أرضيات حمامات</option>
+            <option value="بلاط جدران حمامات">بلاط جدران حمامات</option>
+            <option value="بلاط أرضيات وجدران مطبخ">بلاط أرضيات وجدران مطبخ</option>
+            <option value="بلاط الحوش / السطح">بلاط الحوش / السطح</option>
+            <option value="انترلوك / ممرات">انترلوك / ممرات</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">طريقة الإدخال</label>
+          <select id="t_mode" onchange="toggleTileMode()" class="w-full h-10 px-3 rounded-xl text-sm">
+            <option value="dim">الطول × العرض</option>
+            <option value="area">المساحة مباشرة (م²)</option>
+          </select>
+        </div>
+        <div id="t_len_wrap"><label class="block text-xs text-slate-400 mb-1">الطول (م)</label><input type="number" id="t_len" step="0.01" value="6" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div id="t_wid_wrap"><label class="block text-xs text-slate-400 mb-1">العرض (م)</label><input type="number" id="t_wid" step="0.01" value="4" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div id="t_area_wrap" class="hidden col-span-2"><label class="block text-xs text-slate-400 mb-1">المساحة الإجمالية (م²)</label><input type="number" id="t_area" step="0.01" value="24" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">تغطية الكرتون (م²)</label><input type="number" id="t_box" step="0.01" value="1.44" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">الهدر (%)</label><input type="number" id="t_waste" min="0" value="10" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+      </div>
+      <button type="button" onclick="calcTile()" class="w-full mt-4 h-11 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">احسب الكمية</button>
+      <div id="t_result" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between"><span>البند المختار:</span><strong id="t_res_name">-</strong></div>
+        <div class="flex justify-between"><span>المساحة الصافية:</span><strong class="text-amber-400" id="t_res_area">0</strong></div>
+        <div class="flex justify-between"><span>الكراتين المطلوبة:</span><strong id="t_res_tiles">0</strong></div>
+        <div class="flex justify-between"><span>أسمنت التركيب:</span><strong id="t_res_cement">0</strong></div>
+        <button type="button" onclick="addItem()" class="w-full mt-2 h-10 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition">+ إضافة إلى ملخص المشروع</button>
+      </div>
+    </section>
+
+    <!-- 5. الأسعار -->
+    <section id="prices" class="calc-tab hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-amber-400 mb-4 pb-2 border-b border-slate-800">أسعار المواد التقديرية (ريال سعودي)</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs text-slate-400 mb-1">كيس الأسمنت (50 كجم)</label><input type="number" id="pr_cement" step="0.5" value="16" onchange="savePrices()" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">متر الرمل (م³)</label><input type="number" id="pr_sand" step="1" value="65" onchange="savePrices()" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">متر البحص / الكري (م³)</label><input type="number" id="pr_gravel" step="1" value="70" onchange="savePrices()" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div><label class="block text-xs text-slate-400 mb-1">حبة البلك</label><input type="number" id="pr_block" step="0.1" value="2.5" onchange="savePrices()" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+        <div class="col-span-2"><label class="block text-xs text-slate-400 mb-1">كرتون البلاط</label><input type="number" id="pr_tile" step="1" value="55" onchange="savePrices()" class="w-full h-10 px-3 rounded-xl text-sm" /></div>
+      </div>
+    </section>
+
+    <!-- ملخص المشروع -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <h2 class="text-sm font-bold text-slate-100">ملخص المشروع</h2>
+        <div class="flex gap-3 no-print">
+          <button type="button" onclick="window.print()" class="text-xs text-amber-400 hover:underline">طباعة</button>
+          <button type="button" id="clearBtn" onclick="clearItems()" class="hidden text-xs text-rose-400 hover:underline">مسح الكل</button>
+        </div>
+      </div>
+      <div id="itemsList" class="space-y-2"><p class="text-xs text-slate-500 text-center py-5">لا توجد بنود مضافة بعد.</p></div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-4 border-t border-slate-800 text-center">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3"><span class="block text-[11px] text-slate-400">الخرسانة (م³)</span><strong class="text-sm text-amber-400" id="tot_vol">0</strong></div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3"><span class="block text-[11px] text-slate-400">الأسمنت</span><strong class="text-sm text-amber-400" id="tot_cement">0</strong></div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3"><span class="block text-[11px] text-slate-400">الرمل (م³)</span><strong class="text-sm text-amber-400" id="tot_sand">0</strong></div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3"><span class="block text-[11px] text-slate-400">البحص (م³)</span><strong class="text-sm text-amber-400" id="tot_gravel">0</strong></div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1"><span class="block text-[11px] text-slate-400">البلك / البلاط</span><strong class="text-sm text-amber-400" id="tot_bt">0 / 0</strong></div>
+      </div>
+      <div class="mt-3 bg-emerald-950/40 border border-emerald-700/40 rounded-xl p-3 flex items-center justify-between text-xs">
+        <span class="text-emerald-200">التكلفة التقديرية للمواد:</span>
+        <strong class="text-sm text-emerald-400" id="tot_cost">0 ر.س</strong>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'construction_calc_v4_items';
+    const PRICES_KEY = 'construction_calc_v4_prices';
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let prices = JSON.parse(localStorage.getItem(PRICES_KEY) || '{"cement":16,"sand":65,"gravel":70,"block":2.5,"tile":55}');
+    let lastCalc = null;
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+    }
+
+    function applyConcretePreset() {
+      const val = document.getElementById('c_item').value;
+      const mix = document.getElementById('c_mix');
+      if (val === 'صبة نظافة' || val === 'صبة أرضية (مدخل / حوش)') {
+        mix.value = '5';
+      } else if (val === 'خزان مياه أرضي' || val === 'بيارة / خزان صرف') {
+        mix.value = '8';
+      } else {
+        mix.value = '7';
+      }
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.calc-tab').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('text-slate-400');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      btn.classList.add('tab-active');
+      btn.classList.remove('text-slate-400');
+    }
+
+    function toggleTileMode() {
+      const dim = document.getElementById('t_mode').value === 'dim';
+      document.getElementById('t_len_wrap').classList.toggle('hidden', !dim);
+      document.getElementById('t_wid_wrap').classList.toggle('hidden', !dim);
+      document.getElementById('t_area_wrap').classList.toggle('hidden', dim);
+    }
+
+    function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function loadPricesUI() {
+      document.getElementById('pr_cement').value = prices.cement;
+      document.getElementById('pr_sand').value = prices.sand;
+      document.getElementById('pr_gravel').value = prices.gravel || 70;
+      document.getElementById('pr_block').value = prices.block;
+      document.getElementById('pr_tile').value = prices.tile;
+    }
+
+    function savePrices() {
+      prices = {
+        cement: num('pr_cement'),
+        sand: num('pr_sand'),
+        gravel: num('pr_gravel'),
+        block: num('pr_block'),
+        tile: num('pr_tile')
+      };
+      localStorage.setItem(PRICES_KEY, JSON.stringify(prices));
+      render();
+    }
+
+    function calcConcrete() {
+      const name = document.getElementById('c_item').value;
+      const mix = num('c_mix') || 7;
+      const len = num('c_len'), wid = num('c_wid'), hei = num('c_hei'), qty = num('c_qty') || 1, waste = num('c_waste');
+      if (len <= 0 || wid <= 0 || hei <= 0) return alert('أدخل الطول والعرض والارتفاع بشكل صحيح');
+      const vol = len * wid * hei * qty * (1 + waste / 100);
+      const cement = Math.ceil(vol * mix);
+      const sand = +(vol * 0.45).toFixed(2);
+      const gravel = +(vol * 0.85).toFixed(2);
+      lastCalc = { type: 'خرسانة', name, vol: +vol.toFixed(2), cement, sand, gravel, blocks: 0, tiles: 0 };
+      document.getElementById('c_res_name').innerText = name;
+      document.getElementById('c_res_vol').innerText = vol.toFixed(2) + ' م³';
+      document.getElementById('c_res_cement').innerText = cement + ' كيس';
+      document.getElementById('c_res_sand').innerText = sand + ' م³';
+      document.getElementById('c_res_gravel').innerText = gravel + ' م³';
+      document.getElementById('c_result').classList.remove('hidden');
+    }
+
+    function calcBlock() {
+      const name = document.getElementById('b_item').value;
+      const rate = num('b_size') || 12.5;
+      const len = num('b_len'), hei = num('b_hei'), open = num('b_open'), waste = num('b_waste');
+      if (len <= 0 || hei <= 0) return alert('أدخل الطول والارتفاع بشكل صحيح');
+      const area = Math.max(0, len * hei - open);
+      const blocks = Math.ceil(area * rate * (1 + waste / 100));
+      const cement = Math.ceil(blocks / 50);
+      const sand = +(cement * 0.14).toFixed(2);
+      lastCalc = { type: 'بلك', name, vol: 0, cement, sand, gravel: 0, blocks, tiles: 0 };
+      document.getElementById('b_res_name').innerText = name;
+      document.getElementById('b_res_area').innerText = area.toFixed(2) + ' م²';
+      document.getElementById('b_res_blocks').innerText = blocks + ' حبة';
+      document.getElementById('b_res_cement').innerText = cement + ' كيس';
+      document.getElementById('b_res_sand').innerText = sand + ' م³';
+      document.getElementById('b_result').classList.remove('hidden');
+    }
+
+    function calcPlaster() {
+      const name = document.getElementById('p_item').value;
+      const sides = num('p_sides') || 1;
+      const len = num('p_len'), hei = num('p_hei'), open = num('p_open'), thick = num('p_thick') || 2, waste = num('p_waste');
+      if (len <= 0 || hei <= 0) return alert('أدخل الطول والارتفاع بشكل صحيح');
+      const area = Math.max(0, (len * hei - open) * sides);
+      const mortar = area * (thick / 100) * (1 + waste / 100);
+      const cement = Math.ceil(mortar * 7.5);
+      const sand = +(mortar * 1.1).toFixed(2);
+      lastCalc = { type: 'لياسة', name, vol: 0, cement, sand, gravel: 0, blocks: 0, tiles: 0 };
+      document.getElementById('p_res_name').innerText = name;
+      document.getElementById('p_res_area').innerText = area.toFixed(2) + ' م²';
+      document.getElementById('p_res_cement').innerText = cement + ' كيس';
+      document.getElementById('p_res_sand').innerText = sand + ' م³';
+      document.getElementById('p_result').classList.remove('hidden');
+    }
+
+    function calcTile() {
+      const name = document.getElementById('t_item').value;
+      const area = document.getElementById('t_mode').value === 'dim' ? num('t_len') * num('t_wid') : num('t_area');
+      const box = num('t_box') || 1.44;
+      const waste = num('t_waste');
+      if (area <= 0) return alert('أدخل المساحة بشكل صحيح');
+      const tiles = Math.ceil(area * (1 + waste / 100) / box);
+      const cement = Math.ceil(area / 6);
+      lastCalc = { type: 'بلاط', name, vol: 0, cement, sand: 0, gravel: 0, blocks: 0, tiles };
+      document.getElementById('t_res_name').innerText = name;
+      document.getElementById('t_res_area').innerText = area.toFixed(2) + ' م²';
+      document.getElementById('t_res_tiles').innerText = tiles + ' كرتون';
+      document.getElementById('t_res_cement').innerText = cement + ' كيس';
+      document.getElementById('t_result').classList.remove('hidden');
+    }
+
+    function addItem() {
+      if (!lastCalc) return;
+      items.push({ ...lastCalc, id: Date.now() });
+      lastCalc = null;
+      render();
+    }
+
+    function removeItem(id) { items = items.filter(i => i.id !== id); render(); }
+    function clearItems() { if (confirm('مسح جميع البنود؟')) { items = []; render(); } }
+
+    function render() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      const list = document.getElementById('itemsList');
+      const clearBtn = document.getElementById('clearBtn');
+      if (!items.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-5">لا توجد بنود مضافة بعد.</p>';
+        clearBtn.classList.add('hidden');
+      } else {
+        clearBtn.classList.remove('hidden');
+        list.innerHTML = items.map(i => {
+          const parts = [];
+          if (i.vol) parts.push('خرسانة ' + i.vol + ' م³');
+          if (i.blocks) parts.push('بلك ' + i.blocks);
+          if (i.tiles) parts.push('بلاط ' + i.tiles);
+          if (i.cement) parts.push('أسمنت ' + i.cement);
+          if (i.sand) parts.push('رمل ' + i.sand + ' م³');
+          if (i.gravel) parts.push('بحص ' + i.gravel + ' م³');
+          return '<div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs"><div><div class="font-bold text-slate-100">' + i.type + ' - ' + i.name + '</div><div class="text-slate-400 mt-0.5">' + parts.join(' • ') + '</div></div><button type="button" onclick="removeItem(' + i.id + ')" class="text-rose-400 bg-rose-950/50 px-2.5 py-1 rounded-lg no-print">حذف</button></div>';
+        }).join('');
+      }
+
+      const totV = items.reduce((a, b) => a + (b.vol || 0), 0);
+      const totC = items.reduce((a, b) => a + (b.cement || 0), 0);
+      const totS = items.reduce((a, b) => a + (b.sand || 0), 0);
+      const totG = items.reduce((a, b) => a + (b.gravel || 0), 0);
+      const totB = items.reduce((a, b) => a + (b.blocks || 0), 0);
+      const totT = items.reduce((a, b) => a + (b.tiles || 0), 0);
+      const cost = (totC * prices.cement) + (totS * prices.sand) + (totG * (prices.gravel || 70)) + (totB * prices.block) + (totT * prices.tile);
+
+      document.getElementById('tot_vol').innerText = totV.toFixed(2);
+      document.getElementById('tot_cement').innerText = totC;
+      document.getElementById('tot_sand').innerText = totS.toFixed(2);
+      document.getElementById('tot_gravel').innerText = totG.toFixed(2);
+      document.getElementById('tot_bt').innerText = totB + ' / ' + totT;
+      document.getElementById('tot_cost').innerText = Math.round(cost).toLocaleString('ar-SA') + ' ر.س';
+    }
+
+    function shareWhatsApp() {
+      const lines = ['*ملخص كميات مواد البناء*', ''];
+      items.forEach((i, idx) => {
+        lines.push((idx + 1) + '. *' + i.type + ' - ' + i.name + '*');
+        if (i.vol) lines.push('- خرسانة: ' + i.vol + ' م³');
+        if (i.blocks) lines.push('- بلك: ' + i.blocks);
+        if (i.tiles) lines.push('- بلاط: ' + i.tiles);
+        if (i.cement) lines.push('- أسمنت: ' + i.cement);
+        if (i.sand) lines.push('- رمل: ' + i.sand + ' م³');
+        if (i.gravel) lines.push('- بحص: ' + i.gravel + ' م³');
+      });
+      lines.push('', '*الإجمالي:*',
+        '• الخرسانة: ' + document.getElementById('tot_vol').innerText + ' م³',
+        '• الأسمنت: ' + document.getElementById('tot_cement').innerText + ' كيس',
+        '• الرمل: ' + document.getElementById('tot_sand').innerText + ' م³',
+        '• البحص: ' + document.getElementById('tot_gravel').innerText + ' م³',
+        '• البلك / البلاط: ' + document.getElementById('tot_bt').innerText,
+        '• التكلفة التقديرية: ' + document.getElementById('tot_cost').innerText);
+      window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    }
+
+    loadPricesUI();
+    render();
+  </script>
+</body>
+</html>
